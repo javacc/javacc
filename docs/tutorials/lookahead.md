@@ -578,7 +578,7 @@ void BC() :
 }
 ```
 
-Let us suppose that there is a good reason for writing a grammar this way (maybe the way actions are embedded). As noted earlier, this grammar recognizes two string `abc` and `abcc`. The problem here is that the default `LL(1)` algorithm will choose the `[ "c" ]` every time it sees a `c` and therefore `abc` will never be matched. We need to specify that this choice must be made only when the next token is a `c`, and the token following that is not a `c`. This is a negative statement - one that cannot be made using syntactic `LOOKAHEAD`.
+Suppose we need to keep the grammar in this form because of the way actions are embedded. The grammar recognizes two strings, `abc` and `abcc`. The default `LL(1)` algorithm takes the optional `[ "c" ]` whenever it sees a `c`. For `abc`, this consumes the only `c`, leaving none for `Input()`. For `abcc`, `BC()` should consume the first `c` and leave the second for `Input()`.
 
 We can use semantic `LOOKAHEAD` for this purpose. With semantic `LOOKAHEAD`, you can specify any arbitrary boolean expression whose evaluation determines which choice to take at a choice point.
 
@@ -589,18 +589,18 @@ void BC() :
 {}
 {
   "b"
-  [ LOOKAHEAD( { getToken(1).kind == C && getToken(2).kind != C } )
+  [ LOOKAHEAD( { getToken(1).kind == C && getToken(2).kind == C } )
     <C:"c">
   ]
 }
 ```
 
-First, we give the token `c` a label `C` so that we can refer to it from the semantic `LOOKAHEAD`. The boolean expression essentially states the desired property.
+First, we give the token `c` a label `C` so that we can refer to it from the semantic `LOOKAHEAD`. The expression checks that both upcoming tokens are `c`. In this example, syntactic `LOOKAHEAD( "c" "c" )` would also work.
 
 The choice determination decision is therefore:
 
 ```java
-if (next token is "c" and following token is not "c") {
+if (next token is "c" and following token is "c") {
   // choose the nested expansion (i.e., go into the [...] construct)
 } else {
   // go beyond the [...] construct without entering it.
@@ -614,13 +614,13 @@ void BC() :
 {}
 {
   "b"
-  [ LOOKAHEAD( "c", { getToken(2).kind != C } )
+  [ LOOKAHEAD( "c", { getToken(2).kind == C } )
     <C:"c">
   ]
 }
 ```
 
-Recognize the first `c` using syntactic `LOOKAHEAD` and the absence of the second using semantic `LOOKAHEAD`.
+Syntactic `LOOKAHEAD` checks the first `c` and semantic `LOOKAHEAD` checks the second.
 
 ### <a name="general"></a>General structure of LOOKAHEAD
 
