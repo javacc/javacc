@@ -210,7 +210,7 @@ For all previous releases, please see [stable releases](docs/downloads.md).
 
 ##### Version 8
 
-*To be written*. Help welcomed!
+For Java output, put the downloaded core and Java generator binary JARs of the same version in a `lib` directory. With the 8.0.1 downloads above, this directory contains `core-8.0.1.jar` and `java-8.0.1.jar`. No source build or version 7 launcher script is needed.
 
 ##### Version 7
 
@@ -231,7 +231,16 @@ On UNIX based systems, the scripts may not be executable immediately. This can b
 
 You can then create and edit a grammar file with your favorite text editor.
 
-Then use the appropriate script for generating your parser from your grammar.
+For example, save the [brace-matching grammar](#an-example) as `Example.jj` next to `lib` (not inside it). With a JDK installed, run these commands from that directory to generate and compile a Java parser with version 8:
+
+```sh
+java -cp "lib/*" org.javacc.parser.Main -CODE_GENERATOR=java Example.jj
+javac Example.java
+```
+
+The generated parser does not need either JAR at runtime. Run `java -cp . Example`, enter `{}` followed by a newline and end-of-file; it should exit without an error.
+
+For version 7, use the installed `javacc` script to generate the parser instead.
 
 ### Use JavaCC within an IDE
 
